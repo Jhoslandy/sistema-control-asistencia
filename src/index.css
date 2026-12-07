@@ -1,4 +1,41 @@
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
+:root {
+  --fondo: #f4f6f8;
+  --tarjeta: #ffffff;
+  --texto: #1f2933;
+  --suave: #616e7c;
+  --borde: #d9e2ec;
+  --primario: #1f4e79;
+  --exito: #1e7b3a;
+  --error: #b42318;
+  --tardanza: #b7791f;
 }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: var(--fondo); color: var(--texto); }
+header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 10px 20px; background: var(--primario); color: #fff; }
+header nav { display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
+header button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); }
+header button.activo { background: #fff; color: var(--primario); }
+.usuario { font-size: 14px; opacity: .9; }
+main { max-width: 980px; margin: 0 auto; padding: 20px 16px; }
+h1 { margin: 0 0 12px; font-size: 22px; }
+h2 { font-size: 18px; margin: 22px 0 10px; }
+.tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 8px; padding: 16px; }
+.grilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
+.centro { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.login { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--suave); }
+input, select { padding: 8px; border: 1px solid var(--borde); border-radius: 6px; font: inherit; color: var(--texto); background: #fff; }
+button { padding: 8px 14px; border: 0; border-radius: 6px; background: var(--primario); color: #fff; font: inherit; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+main > section > button { margin-top: 12px; }
+table { width: 100%; border-collapse: collapse; background: var(--tarjeta); margin-top: 12px; font-size: 14px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--borde); }
+th { background: #eef2f6; }
+.error { color: var(--error); margin: 6px 0; }
+.exito { color: var(--exito); margin: 6px 0; }
+.estado { font-weight: 600; }
+.estado.Presente { color: var(--exito); }
+.estado.Ausente { color: var(--error); }
+.estado.Tardanza { color: var(--tardanza); }
+.estado.Licencia { color: var(--primario); }
+@media (max-width: 600px) { table { font-size: 12px; } th, td { padding: 6px 4px; } }

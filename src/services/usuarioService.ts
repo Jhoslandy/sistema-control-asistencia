@@ -1,0 +1,23 @@
+import { supabase } from '../lib/supabase'
+import type { Usuario } from '../models'
+
+export async function autenticar(correo: string, password: string): Promise<string> {
+  const { error } = await supabase.auth.signInWithPassword({ email: correo.trim(), password })
+  return error ? 'Correo o contraseña incorrectos' : ''
+}
+
+export async function cerrarSesion(): Promise<void> {
+  await supabase.auth.signOut()
+}
+
+export async function obtenerPerfil(): Promise<Usuario | null> {
+  const { data: auth } = await supabase.auth.getUser()
+  if (!auth.user) return null
+  const { data } = await supabase
+    .from('usuario')
+    .select('id_usuario, nombre, correo, rol')
+    .eq('auth_id', auth.user.id)
+    .maybeSingle()
+  if (!data) return null
+  return { idUsuario: data.id_usuario, nombre: data.nombre, correo: data.correo, rol: data.rol }
+}

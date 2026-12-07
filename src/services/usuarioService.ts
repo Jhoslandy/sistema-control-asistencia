@@ -3,7 +3,9 @@ import type { Usuario } from '../models'
 
 export async function autenticar(correo: string, password: string): Promise<string> {
   const { error } = await supabase.auth.signInWithPassword({ email: correo.trim(), password })
-  return error ? 'Correo o contraseña incorrectos' : ''
+  if (!error) return ''
+  if (error.status === 400) return 'Correo o contraseña incorrectos'
+  return `No se pudo conectar con el servidor (${error.status ?? ''} ${error.message})`
 }
 
 export async function cerrarSesion(): Promise<void> {

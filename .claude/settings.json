@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "language": "spanish",
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "includeCoAuthoredBy": false,
+  "permissions": {
+    "additionalDirectories": ["../Informe del proyecto", "../Material de Clase"],
+    "deny": ["Read(./.env)", "Read(./.env.*)"],
+    "ask": ["Bash(git push *)", "Bash(git reset --hard *)", "Bash(rm -rf *)"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/sin-coautor-claude.js"],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

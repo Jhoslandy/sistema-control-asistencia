@@ -5,6 +5,7 @@ import { listarCursos } from '../services/cursoService'
 import { obtenerSesiones } from '../services/sesionService'
 import { listarInscritos } from '../services/inscripcionService'
 import { contarAsistidas } from '../services/asistenciaService'
+import { IconoCalendario, IconoCheck, IconoDiana, IconoUsuarios, IconoX } from '../components/Iconos'
 
 const control = new ControlAsistencia()
 
@@ -45,9 +46,16 @@ export default function Porcentaje() {
   }
 
   return (
-    <section>
-      <h2>Porcentaje de asistencia</h2>
-      <div className="tarjeta grilla">
+    <section className="pagina">
+      <div className="pagina-cabecera">
+        <h2>Porcentaje de asistencia</h2>
+        <p className="subtitulo">
+          Resumen de asistencia por curso y estudiante
+          <span className="chip"><IconoCalendario /> Periodo académico actual</span>
+        </p>
+      </div>
+
+      <div className="tarjeta-sca">
         <label>
           Curso
           <select value={curso?.idCurso ?? 0} onChange={(e) => elegirCurso(Number(e.target.value))}>
@@ -58,29 +66,62 @@ export default function Porcentaje() {
           </select>
         </label>
       </div>
+
       {curso && (
-        <p>
-          Sesiones registradas: <b>{total}</b> · Mínimo requerido: <b>{curso.porcentajeMinimo} %</b>
-        </p>
+        <div className="resumen">
+          <div className="kpi">
+            <span className="kpi-icono azul"><IconoCalendario /></span>
+            <div><small>Sesiones registradas:</small><b>{total}</b></div>
+          </div>
+          <div className="kpi">
+            <span className="kpi-icono violeta"><IconoDiana /></span>
+            <div><small>Mínimo requerido:</small><b>{curso.porcentajeMinimo} %</b></div>
+          </div>
+          <div className="kpi">
+            <span className="kpi-icono turquesa"><IconoUsuarios /></span>
+            <div><small>Total alumnos:</small><b>{filas.length}</b></div>
+          </div>
+        </div>
       )}
-      {curso && total === 0 && <p className="error">No hay sesiones registradas</p>}
+
+      {curso && total === 0 && <p className="aviso">No hay sesiones registradas</p>}
+
       {curso && total > 0 && (
-        <table>
-          <thead>
-            <tr><th>Código</th><th>Estudiante</th><th>Asistidas</th><th>Porcentaje</th><th>Resultado</th></tr>
-          </thead>
-          <tbody>
-            {filas.map((f) => (
-              <tr key={f.estudiante.idEstudiante}>
-                <td>{f.estudiante.codigo}</td>
-                <td>{f.estudiante.apellidos} {f.estudiante.nombres}</td>
-                <td>{f.asistidas} / {total}</td>
-                <td>{f.resultado.porcentaje} %</td>
-                <td><span className={f.resultado.cumple ? 'exito' : 'error'}>{f.resultado.mensaje}</span></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="tabla-sca">
+          <table>
+            <thead>
+              <tr><th>Código</th><th>Estudiante</th><th>Asistidas</th><th>Porcentaje</th><th>Resultado</th></tr>
+            </thead>
+            <tbody>
+              {filas.map((f) => (
+                <tr key={f.estudiante.idEstudiante}>
+                  <td>{f.estudiante.codigo}</td>
+                  <td>
+                    <span className="celda-persona">
+                      <span className="avatar">{f.estudiante.apellidos.charAt(0)}{f.estudiante.nombres.charAt(0)}</span>
+                      {f.estudiante.apellidos} {f.estudiante.nombres}
+                    </span>
+                  </td>
+                  <td>{f.asistidas} / {total}</td>
+                  <td>
+                    <span className="celda-porcentaje">
+                      <span className="valor">{f.resultado.porcentaje} %</span>
+                      <span className="barra">
+                        <span className={f.resultado.cumple ? 'cumple' : 'no-cumple'} style={{ width: `${f.resultado.porcentaje}%` }} />
+                      </span>
+                    </span>
+                  </td>
+                  <td>
+                    <span className={`pildora ${f.resultado.cumple ? 'cumple' : 'no-cumple'}`}>
+                      {f.resultado.cumple ? <IconoCheck /> : <IconoX />}
+                      {f.resultado.mensaje}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   )

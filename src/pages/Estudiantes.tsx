@@ -3,6 +3,7 @@ import type { Curso, Estudiante } from '../models'
 import { listarCursos } from '../services/cursoService'
 import { listarEstudiantes, registrarEstudiante } from '../services/estudianteService'
 import { validarDatos } from '../logic/validaciones'
+import { IconoUsuarios } from '../components/Iconos'
 
 const VACIO = { codigo: '', nombres: '', apellidos: '', carrera: '', cursoId: 0 }
 
@@ -47,9 +48,12 @@ export default function Estudiantes() {
   )
 
   return (
-    <section>
-      <h2>Registrar estudiante</h2>
-      <form className="tarjeta grilla" onSubmit={enviar}>
+    <section className="pagina">
+      <div className="pagina-cabecera">
+        <h2>Registrar estudiante</h2>
+        <p className="subtitulo">Complete los datos del estudiante. Todos los campos son obligatorios y el código debe ser único.</p>
+      </div>
+      <form className="tarjeta-sca form-grilla" onSubmit={enviar}>
         {campo('codigo', 'Código / CI')}
         {campo('nombres', 'Nombres')}
         {campo('apellidos', 'Apellidos')}
@@ -65,26 +69,40 @@ export default function Estudiantes() {
             ))}
           </select>
         </label>
-        <button>Registrar</button>
+        <button className="btn-primario"><IconoUsuarios /> Registrar</button>
       </form>
       {errores.map((m) => (
-        <p key={m} className="error">{m}</p>
+        <p key={m} className="aviso">{m}</p>
       ))}
-      {exito && <p className="exito">{exito}</p>}
+      {exito && <p className="aviso exito">{exito}</p>}
 
-      <h2>Estudiantes registrados ({estudiantes.length})</h2>
-      <table>
-        <thead>
-          <tr><th>Código</th><th>Apellidos</th><th>Nombres</th><th>Carrera</th></tr>
-        </thead>
-        <tbody>
-          {estudiantes.map((x) => (
-            <tr key={x.idEstudiante}>
-              <td>{x.codigo}</td><td>{x.apellidos}</td><td>{x.nombres}</td><td>{x.carrera}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <h3 className="titulo-seccion">
+        <span className="kpi-icono azul"><IconoUsuarios /></span>
+        Estudiantes registrados
+        <span className="chip">{estudiantes.length}</span>
+      </h3>
+      <div className="tabla-sca">
+        <table>
+          <thead>
+            <tr><th>Código</th><th>Apellidos</th><th>Nombres</th><th>Carrera</th></tr>
+          </thead>
+          <tbody>
+            {estudiantes.map((x) => (
+              <tr key={x.idEstudiante}>
+                <td>{x.codigo}</td>
+                <td>
+                  <span className="celda-persona">
+                    <span className="avatar">{x.apellidos.charAt(0)}{x.nombres.charAt(0)}</span>
+                    {x.apellidos}
+                  </span>
+                </td>
+                <td>{x.nombres}</td>
+                <td>{x.carrera}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   )
 }

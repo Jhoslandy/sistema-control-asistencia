@@ -4,12 +4,23 @@ import { supabase } from './lib/supabase'
 import { cerrarSesion, obtenerPerfil } from './services/usuarioService'
 import Login from './pages/Login'
 import Estudiantes from './pages/Estudiantes'
+import Materias from './pages/Materias'
 import Asistencia from './pages/Asistencia'
 import Historial from './pages/Historial'
 import Porcentaje from './pages/Porcentaje'
+import { IconoDiana, IconoGrafico, IconoPortapapeles, IconoReloj, IconoSalir, IconoUsuarios, Logo } from './components/Iconos'
+
+// Solo presentación: ícono de cada opción del menú
+const ICONOS_MENU: Record<string, React.ReactNode> = {
+  Estudiantes: <IconoUsuarios />,
+  Materias: <IconoDiana />,
+  Asistencia: <IconoPortapapeles />,
+  Historial: <IconoReloj />,
+  Porcentaje: <IconoGrafico />,
+}
 
 const PAGINAS = {
-  Administrador: ['Estudiantes', 'Historial'],
+  Administrador: ['Estudiantes', 'Materias', 'Historial'],
   Docente: ['Asistencia', 'Historial', 'Porcentaje'],
 }
 
@@ -59,19 +70,31 @@ function App() {
 
   return (
     <>
-      <header>
-        <strong>SCA</strong>
-        <nav>
-          {PAGINAS[usuario.rol].map((p) => (
-            <button key={p} className={p === pagina ? 'activo' : ''} onClick={() => setPagina(p)}>{p}</button>
-          ))}
+      <header className="barra-app">
+        <div className="marca-app">
+          <Logo tam={40} />
+          <div>
+            <strong>SCA</strong>
+            <small>Control de Asistencia Estudiantil</small>
+          </div>
+        </div>
+        <nav className="menu">
+          <div className="menu-lista">
+            {PAGINAS[usuario.rol].map((p) => (
+              <button key={p} className={p === pagina ? 'activo' : ''} onClick={() => setPagina(p)}>{ICONOS_MENU[p]}{p}</button>
+            ))}
+          </div>
         </nav>
-        <span className="usuario">{usuario.nombre} ({usuario.rol})</span>
-        <button onClick={salir}>Salir</button>
+        <span className="usuario-app">
+          <span className="avatar">{usuario.nombre.charAt(0)}</span>
+          {usuario.nombre} <span className="rol">({usuario.rol})</span>
+        </span>
+        <button className="btn-secundario" onClick={salir}><IconoSalir /> Salir</button>
       </header>
       <main>
         {pagina === 'Estudiantes' && <Estudiantes />}
-        {pagina === 'Asistencia' && <Asistencia />}
+        {pagina === 'Materias' && <Materias />}
+        {pagina === 'Asistencia' && <Asistencia usuario={usuario} />}
         {pagina === 'Historial' && <Historial />}
         {pagina === 'Porcentaje' && <Porcentaje />}
       </main>

@@ -4,6 +4,7 @@ import { listarCursos } from '../services/cursoService'
 import { listarEstudiantes } from '../services/estudianteService'
 import { consultarHistorial, type FilaHistorial } from '../services/asistenciaService'
 import { validarRango } from '../logic/validaciones'
+import { IconoCalendario, IconoCheck, IconoReloj, IconoX } from '../components/Iconos'
 
 // RF3 / CU-03 Consultar historial (Administrador, Docente)
 export default function Historial() {
@@ -32,9 +33,15 @@ export default function Historial() {
   }
 
   return (
-    <section>
-      <h2>Historial de asistencia</h2>
-      <div className="tarjeta grilla">
+    <section className="pagina">
+      <div className="pagina-cabecera">
+        <h2>Historial de asistencia</h2>
+        <p className="subtitulo">
+          Consulte las asistencias por estudiante o por curso
+          <span className="chip"><IconoCalendario /> Filtro por rango de fechas</span>
+        </p>
+      </div>
+      <div className="tarjeta-sca form-grilla">
         <label>
           Consultar por
           <select value={tipo} onChange={(e) => { setTipo(e.target.value as 'estudiante' | 'curso'); setId(0); setFilas(null) }}>
@@ -59,24 +66,34 @@ export default function Historial() {
           Hasta
           <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
         </label>
-        <button onClick={consultar}>Consultar</button>
+        <button className="btn-primario" onClick={consultar}><IconoReloj /> Consultar</button>
       </div>
-      {error && <p className="error">{error}</p>}
-      {filas && filas.length === 0 && <p>No hay asistencias registradas en ese rango.</p>}
+      {error && <p className="aviso">{error}</p>}
+      {filas && filas.length === 0 && <p className="aviso neutro">No hay asistencias registradas en ese rango.</p>}
       {filas && filas.length > 0 && (
-        <table>
-          <thead>
-            <tr><th>Fecha</th><th>Tema</th><th>Estudiante</th><th>Estado</th><th>Registrado</th></tr>
-          </thead>
-          <tbody>
-            {filas.map((f, i) => (
-              <tr key={i}>
-                <td>{f.fecha}</td><td>{f.tema}</td><td>{f.estudiante}</td>
-                <td><span className={'estado ' + f.estado}>{f.estado}</span></td><td>{f.fechaHora}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="tabla-sca">
+          <table>
+            <thead>
+              <tr><th>Fecha</th><th>Tema</th><th>Estudiante</th><th>Estado</th><th>Registrado</th></tr>
+            </thead>
+            <tbody>
+              {filas.map((f, i) => (
+                <tr key={i}>
+                  <td>{f.fecha}</td>
+                  <td>{f.tema}</td>
+                  <td>
+                    <span className="celda-persona">
+                      <span className="avatar">{f.estudiante.charAt(0)}</span>
+                      {f.estudiante}
+                    </span>
+                  </td>
+                  <td><span className={'pildora ' + f.estado}>{f.estado === 'Ausente' ? <IconoX /> : <IconoCheck />}{f.estado}</span></td>
+                  <td>{f.fechaHora}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   )

@@ -14,7 +14,7 @@ Versiones vigentes: Diagrama_Casos_de_Uso, Diagrama_Clases, Diagrama_ER_Chen_Rel
 ## Clases (UML)
 - Usuario: -idUsuario:int, -nombre:String, -correo:String, -password:String, -rol:String; +autenticar():boolean, +cerrarSesion():void
 - Administrador hereda de Usuario: -cargo:String; +registrarEstudiante(e:Estudiante):boolean, +registrarCurso(c:Curso):boolean
-- Docente hereda de Usuario: -especialidad:String; +registrarAsistencia(s:SesionClase):void, +consultarHistorial(e:Estudiante):void
+- Docente hereda de Usuario: -especialidad:String; +registrarAsistencia(s:SesionClase):void, +consultarHistorial(e:Estudiante):void, +crearSesion(c:Curso, fecha:Date):void
 - Estudiante: -idEstudiante:int, -codigo:String, -nombres:String, -apellidos:String, -carrera:String; +validarDatos():boolean
 - Curso: -idCurso:int, -sigla:String, -nombre:String, -porcentajeMinimo:double; +obtenerSesiones():List<SesionClase>
 - SesionClase: -idSesion:int, -fecha:Date, -tema:String; +obtenerAsistencias():List<Asistencia>

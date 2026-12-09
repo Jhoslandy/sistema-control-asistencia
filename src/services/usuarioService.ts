@@ -23,3 +23,14 @@ export async function obtenerPerfil(): Promise<Usuario | null> {
   if (!data) return null
   return { idUsuario: data.id_usuario, nombre: data.nombre, correo: data.correo, rol: data.rol }
 }
+
+// Usuarios con rol Docente (para asignarles materias)
+export async function listarDocentes(): Promise<Usuario[]> {
+  const { data, error } = await supabase
+    .from('usuario')
+    .select('id_usuario, nombre, correo, rol')
+    .eq('rol', 'Docente')
+    .order('nombre')
+  if (error) throw new Error(error.message)
+  return data.map((f: any) => ({ idUsuario: f.id_usuario, nombre: f.nombre, correo: f.correo, rol: f.rol }))
+}

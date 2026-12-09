@@ -23,6 +23,7 @@ export interface Curso {
   sigla: string
   nombre: string
   porcentajeMinimo: number
+  docenteId: number
 }
 
 export interface SesionClase {

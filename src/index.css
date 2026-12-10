@@ -134,21 +134,50 @@ button:disabled { opacity: .5; cursor: default; }
 .menu button.activo { background: var(--degradado-boton); color: #fff; box-shadow: var(--sombra); }
 .usuario-app { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border: 1px solid var(--borde-input); border-radius: var(--radio); font-size: 14px; color: var(--marino); background: #fff; }
 
+/* ---------- Celular y tablet (≤768 px) ---------- */
 @media (max-width: 768px) {
-  main { padding: 18px 14px 32px; }
+  main { padding: 18px 14px calc(96px + env(safe-area-inset-bottom)); }
   .resumen { grid-template-columns: 1fr; }
   .pagina-cabecera h2 { font-size: 22px; }
-  .barra, .avatar { display: none; }
-  .tabla-sca table { min-width: 0; }
-  .tabla-sca th, .tabla-sca td { padding: 9px 8px; }
-  .barra-app { padding: 10px 14px; gap: 10px; }
-  .marca-app { border-right: 0; padding-right: 0; flex: 1; }
+  .barra { width: 56px; }
+  .avatar { display: none; }
+
+  /* Formularios: táctiles y sin zoom en iPhone */
+  input, select, .tarjeta-sca input, .tarjeta-sca select, .campo input { font-size: 16px; min-height: 44px; }
+  .tabla-sca select { font-size: 16px; min-height: 40px; }
+  button, .btn-primario, .btn-secundario { min-height: 44px; }
+  .acciones .btn-primario { width: 100%; }
+
+  /* Tablas: scroll horizontal dentro del contenedor, nunca la página */
+  .tabla-sca { -webkit-overflow-scrolling: touch; }
+  .tabla-sca table { min-width: 560px; }
+  .tabla-sca th { white-space: nowrap; }
+  .tabla-sca th, .tabla-sca td { padding: 10px 12px; }
+
+  /* Encabezado compacto + menú como barra inferior fija */
+  .barra-app { padding: 8px 14px; gap: 10px; flex-wrap: nowrap; }
+  .marca-app { border-right: 0; padding-right: 0; flex: 1; min-width: 0; }
   .marca-app small { display: none; }
-  .menu { order: 3; flex-basis: 100%; }
+  .menu {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: #fff; border-top: 1px solid var(--borde-suave); box-shadow: 0 -4px 14px rgba(15, 30, 61, .08);
+  }
   .menu-lista { width: 100%; }
-  .menu button { flex: 1; justify-content: center; padding: 7px 8px; font-size: 13px; }
-  .usuario-app { font-size: 12px; }
+  .menu button { flex: 1; flex-direction: column; justify-content: center; gap: 3px; min-height: 52px; padding: 6px 4px; font-size: 12px; }
+  .menu button svg { width: 20px; height: 20px; }
+  .usuario-app { font-size: 12px; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .usuario-app .rol { display: none; }
+}
+
+/* ---------- Celular angosto (≤480 px) ---------- */
+@media (max-width: 480px) {
+  main { padding-left: 12px; padding-right: 12px; }
+  .pagina-cabecera h2 { font-size: 20px; }
+  .tarjeta-sca { padding: 14px; }
+  .kpi { padding: 14px; }
+  .form-grilla { grid-template-columns: 1fr; }
+  .form-grilla button, .form-grilla .btn-primario { width: 100%; }
+  .barra-app .btn-secundario { padding: 8px 10px; }
 }
 
 /* ---------- Login ---------- */
@@ -190,7 +219,15 @@ main.centro:has(.login-pagina) { max-width: none; padding: 0; gap: 0; }
   .login-imagen { min-height: 34vh; padding: 20px; clip-path: polygon(0 0, 100% 0, 100% 62%, 0 100%); }
   .login-marca strong { font-size: 18px; }
   .login-frase { display: none; }
+  .login-pagina { min-height: 100dvh; }
+  .campo input { font-size: 16px; }
   .login-panel { margin-left: 0; margin-top: -6vh; padding: 0 20px 12px; }
   .login h1 { font-size: 24px; }
   .login-subtitulo { font-size: 15px; }
+  .login-pie { padding-top: 20px; }
+}
+
+@media (max-width: 480px) {
+  .login-imagen { min-height: 26vh; }
+  .login-panel { margin-top: 0; padding: 16px 16px 12px; }
 }

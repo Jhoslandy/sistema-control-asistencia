@@ -29,4 +29,4 @@ npx vitest run --coverage   # reporte de cobertura en coverage/
 
 ## Despliegue
 
-Frontend en Vercel: _(link pendiente)_
+Frontend en Vercel: https://sistema-control-asistencia-nine.vercel.app

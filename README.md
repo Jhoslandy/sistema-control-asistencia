@@ -1,32 +1,32 @@
-# React + TypeScript + Vite
+# Sistema de Control de Asistencia (SCA)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Proyecto de Ingeniería de Software III (INF-382), UMSA, gestión 2/2026.
 
-Currently, two official plugins are available:
+El administrador registra estudiantes y materias. El docente registra la asistencia por sesión (Presente, Ausente, Tardanza o Licencia), consulta el historial por estudiante o curso y ve el porcentaje de asistencia frente al mínimo de cada curso.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+- React + Vite + TypeScript (vista y lógica)
+- Supabase / PostgreSQL (datos, Auth y RLS por rol)
+- Vitest + @vitest/coverage-v8 (pruebas)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Correr en local
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+cp .env.example .env   # completar VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Base de datos: ejecutar en el SQL Editor de Supabase `supabase/schema.sql`, `supabase/seed.sql` y después las migraciones `supabase/migracion_*.sql`.
+
+## Pruebas
+
+```bash
+npx vitest run              # caja negra (CP-01 a CP-05) y caja blanca (McCabe)
+npx vitest run --coverage   # reporte de cobertura en coverage/
+```
+
+## Despliegue
+
+Frontend en Vercel: _(link pendiente)_

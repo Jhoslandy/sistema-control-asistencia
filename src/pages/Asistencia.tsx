@@ -6,7 +6,7 @@ import { obtenerSesiones } from '../services/sesionService'
 import { listarInscritos } from '../services/inscripcionService'
 import { crearSesion } from '../services/docenteService'
 import { guardarAsistencia, obtenerAsistencias } from '../services/asistenciaService'
-import { IconoCalendario, IconoCheck, IconoPortapapeles, IconoUsuarios } from '../components/Iconos'
+import { IconoCalendario, IconoCheck, IconoPortapapeles, IconoUsuarios, IconoX } from '../components/Iconos'
 
 const control = new ControlAsistencia()
 
@@ -27,13 +27,38 @@ export default function Asistencia({ usuario }: { usuario: Usuario }) {
   const [mensajes, setMensajes] = useState<string[]>([])
   const [nueva, setNueva] = useState<{ cursoId: number; fecha: string; tema: string } | null>(null)
   const [errorSesion, setErrorSesion] = useState('')
+  const [confirmarPasada, setConfirmarPasada] = useState(false)
 
   // Solo las materias que dicta el docente
   useEffect(() => {
     listarCursosDocente(usuario.idUsuario).then(setCursos)
   }, [usuario.idUsuario])
 
+  // Escape cierra el modal de fecha pasada (equivale a Cancelar)
+  useEffect(() => {
+    if (!confirmarPasada) return
+    const alPulsar = (e: KeyboardEvent) => { if (e.key === 'Escape') setConfirmarPasada(false) }
+    window.addEventListener('keydown', alPulsar)
+    return () => window.removeEventListener('keydown', alPulsar)
+  }, [confirmarPasada])
+
+  // Futura: bloquea; pasada: pide confirmación; hoy: guarda directo
+  function intentarCrearSesion() {
+    if (!nueva) return
+    if (nueva.fecha > hoy()) {
+      setErrorSesion('No puedes crear una sesión con fecha futura.')
+      return
+    }
+    if (nueva.fecha !== '' && nueva.fecha < hoy()) {
+      setErrorSesion('')
+      setConfirmarPasada(true)
+      return
+    }
+    guardarSesion()
+  }
+
   async function guardarSesion() {
+    setConfirmarPasada(false)
     if (!nueva) return
     const curso = cursos.find((c) => c.idCurso === nueva.cursoId)
     if (!curso) {
@@ -138,17 +163,38 @@ export default function Asistencia({ usuario }: { usuario: Usuario }) {
           </label>
           <label>
             Fecha
-            <input type="date" value={nueva.fecha} onChange={(e) => setNueva({ ...nueva, fecha: e.target.value })} />
+            <input type="date" max={hoy()} value={nueva.fecha} onChange={(e) => setNueva({ ...nueva, fecha: e.target.value })} />
           </label>
           <label>
             Tema
             <input value={nueva.tema} onChange={(e) => setNueva({ ...nueva, tema: e.target.value })} />
           </label>
           <div className="acciones">
-            <button type="button" className="btn-primario" onClick={guardarSesion}><IconoCheck /> Crear sesión</button>
+            <button type="button" className="btn-primario" onClick={intentarCrearSesion}><IconoCheck /> Crear sesión</button>
             <button type="button" className="btn-secundario" onClick={() => setNueva(null)}>Cancelar</button>
           </div>
           {errorSesion && <p className="aviso">{errorSesion}</p>}
+        </div>
+      )}
+
+      {confirmarPasada && nueva && (
+        <div className="modal-fondo" onClick={() => setConfirmarPasada(false)}>
+          <div className="modal modal-confirmar" role="dialog" aria-modal="true" aria-labelledby="titulo-pasada" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-cabecera">
+              <h3 id="titulo-pasada">Sesión con fecha pasada</h3>
+              <button type="button" className="modal-cerrar" aria-label="Cerrar" onClick={() => setConfirmarPasada(false)}><IconoX /></button>
+            </div>
+            <div className="modal-cuerpo">
+              <p>
+                Estás creando una sesión del {nueva.fecha.split('-').reverse().join('/')}. La asistencia se registrará después de la clase,
+                así que el registro y el porcentaje podrían no reflejar con exactitud quién asistió. ¿Deseas continuar?
+              </p>
+              <div className="confirmar-acciones">
+                <button type="button" className="btn-secundario" onClick={() => setConfirmarPasada(false)}>Cancelar</button>
+                <button type="button" className="btn-primario btn-advertencia" onClick={guardarSesion}>Sí, crear sesión</button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 

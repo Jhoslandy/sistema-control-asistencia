@@ -263,8 +263,18 @@ main.centro:has(.login-pagina) { max-width: none; padding: 0; gap: 0; }
 .btn-asistio svg { fill: var(--exito-fuerte); }
 .btn-ausente svg { fill: var(--error-fuerte); }
 
+/* Confirmación de sesión con fecha pasada (Asistencia) */
+.modal-confirmar { border-top: 4px solid var(--licencia); }
+.modal-confirmar .modal-cuerpo p { margin: 0; color: var(--texto); line-height: 1.5; }
+.confirmar-acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.confirmar-acciones button { min-height: 44px; justify-content: center; }
+.btn-advertencia { background: var(--licencia); box-shadow: none; }
+.btn-advertencia:hover { background: color-mix(in srgb, var(--licencia) 88%, #000); }
+
 @media (max-width: 768px) {
   .modal-fondo { padding: 8px; }
   .modal { width: 100%; max-height: calc(100dvh - 16px); height: calc(100dvh - 16px); }
+  .modal.modal-confirmar { height: auto; }
+  .confirmar-acciones button { flex: 1 1 140px; }
   .btn-licencia { min-height: 44px; }
 }

@@ -12,6 +12,8 @@ export async function crearSesion(c: Curso, fecha: Date, tema: string): Promise<
   if (!fecha || Number.isNaN(fecha.getTime())) throw new Error('La fecha es obligatoria')
   if (tema.trim() === '') throw new Error('El tema es obligatorio')
   const dia = aTextoFecha(fecha)
+  // Solo la fecha, en hora local (Bolivia)
+  if (dia > aTextoFecha(new Date())) throw new Error('No puedes crear una sesión con fecha futura.')
   const { data: existe, error: e1 } = await supabase
     .from('sesion_clase')
     .select('id_sesion')

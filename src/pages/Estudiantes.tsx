@@ -56,7 +56,16 @@ export default function Estudiantes() {
         <p className="subtitulo">Complete los datos del estudiante. Todos los campos son obligatorios y el código debe ser único.</p>
       </div>
       <form className="tarjeta-sca form-grilla" onSubmit={enviar}>
-        {campo('codigo', 'Código / CI')}
+        <label>
+          Código / CI
+          <input
+            value={form.codigo}
+            inputMode="numeric"
+            maxLength={9}
+            placeholder="4 a 9 dígitos"
+            onChange={(e) => setForm({ ...form, codigo: e.target.value.replace(/\D/g, '').slice(0, 9) })}
+          />
+        </label>
         {campo('nombres', 'Nombres')}
         {campo('apellidos', 'Apellidos')}
         {campo('carrera', 'Carrera')}

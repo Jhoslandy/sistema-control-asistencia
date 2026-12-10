@@ -4,8 +4,8 @@ import { ControlAsistencia, type ResultadoPorcentaje } from '../logic/controlAsi
 import { listarCursosDocente } from '../services/cursoService'
 import { obtenerSesiones } from '../services/sesionService'
 import { listarInscritos } from '../services/inscripcionService'
-import { contarAsistidas } from '../services/asistenciaService'
-import { IconoCalendario, IconoCheck, IconoDiana, IconoUsuarios, IconoX } from '../components/Iconos'
+import { contarAsistidas, listarLicencias, validarLicencia, type LicenciaPendiente } from '../services/asistenciaService'
+import { IconoCalendario, IconoCheck, IconoDiana, IconoPortapapeles, IconoReloj, IconoUsuarios, IconoX } from '../components/Iconos'
 
 const control = new ControlAsistencia()
 
@@ -13,6 +13,7 @@ interface Fila {
   estudiante: Estudiante
   asistidas: number
   resultado: ResultadoPorcentaje
+  licencias: LicenciaPendiente[]
 }
 
 // RF4 / CU-04 Calcular porcentaje de asistencia (Docente)
@@ -21,6 +22,49 @@ export default function Porcentaje({ usuario }: { usuario: Usuario }) {
   const [curso, setCurso] = useState<Curso | null>(null)
   const [total, setTotal] = useState(0)
   const [filas, setFilas] = useState<Fila[]>([])
+  const [modalId, setModalId] = useState<number | null>(null)
+  const [guardando, setGuardando] = useState(false)
+  const [errorModal, setErrorModal] = useState('')
+  const filaModal = filas.find((f) => f.estudiante.idEstudiante === modalId) ?? null
+
+  // Cerrar el modal con Escape
+  useEffect(() => {
+    if (modalId === null) return
+    const alTeclear = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') cerrarModal()
+    }
+    window.addEventListener('keydown', alTeclear)
+    return () => window.removeEventListener('keydown', alTeclear)
+  }, [modalId])
+
+  function cerrarModal() {
+    setModalId(null)
+    setErrorModal('')
+  }
+
+  // Comprobada → Presente (suma una asistida); no comprobada → Ausente
+  async function resolverLicencia(fila: Fila, lic: LicenciaPendiente, nuevoEstado: 'Presente' | 'Ausente') {
+    if (!curso) return
+    setGuardando(true)
+    setErrorModal('')
+    try {
+      await validarLicencia(lic.idAsistencia, nuevoEstado)
+      const asistidas = fila.asistidas + (nuevoEstado === 'Presente' ? 1 : 0)
+      const licencias = fila.licencias.filter((l) => l.idAsistencia !== lic.idAsistencia)
+      const actualizada: Fila = {
+        ...fila,
+        asistidas,
+        licencias,
+        resultado: control.calcularPorcentaje(asistidas, total, curso.porcentajeMinimo),
+      }
+      setFilas((prev) => prev.map((f) => (f.estudiante.idEstudiante === fila.estudiante.idEstudiante ? actualizada : f)))
+      if (licencias.length === 0) cerrarModal()
+    } catch (err) {
+      setErrorModal((err as Error).message)
+    } finally {
+      setGuardando(false)
+    }
+  }
 
   useEffect(() => {
     listarCursosDocente(usuario.idUsuario).then(setCursos)
@@ -30,17 +74,24 @@ export default function Porcentaje({ usuario }: { usuario: Usuario }) {
     const c = cursos.find((x) => x.idCurso === id) ?? null
     setCurso(c)
     setFilas([])
+    cerrarModal()
     if (!c) return
-    const [sesiones, inscritos, asistidas] = await Promise.all([
+    const [sesiones, inscritos, asistidas, licencias] = await Promise.all([
       obtenerSesiones(c.idCurso),
       listarInscritos(c.idCurso),
       contarAsistidas(c.idCurso),
+      listarLicencias(c.idCurso),
     ])
     setTotal(sesiones.length)
     setFilas(
       inscritos.map((e) => {
         const n = asistidas.get(e.idEstudiante) ?? 0
-        return { estudiante: e, asistidas: n, resultado: control.calcularPorcentaje(n, sesiones.length, c.porcentajeMinimo) }
+        return {
+          estudiante: e,
+          asistidas: n,
+          resultado: control.calcularPorcentaje(n, sesiones.length, c.porcentajeMinimo),
+          licencias: licencias.get(e.idEstudiante) ?? [],
+        }
       }),
     )
   }
@@ -94,13 +145,18 @@ export default function Porcentaje({ usuario }: { usuario: Usuario }) {
             </thead>
             <tbody>
               {filas.map((f) => (
-                <tr key={f.estudiante.idEstudiante}>
+                <tr key={f.estudiante.idEstudiante} className={f.licencias.length > 0 ? 'con-licencias' : undefined}>
                   <td>{f.estudiante.codigo}</td>
                   <td>
                     <span className="celda-persona">
                       <span className="avatar">{f.estudiante.apellidos.charAt(0)}{f.estudiante.nombres.charAt(0)}</span>
                       {f.estudiante.apellidos} {f.estudiante.nombres}
                     </span>
+                    {f.licencias.length > 0 && (
+                      <div>
+                        <span className="badge-licencia"><IconoReloj /> Licencias por validar: {f.licencias.length}</span>
+                      </div>
+                    )}
                   </td>
                   <td>{f.asistidas} / {total}</td>
                   <td>
@@ -116,11 +172,54 @@ export default function Porcentaje({ usuario }: { usuario: Usuario }) {
                       {f.resultado.cumple ? <IconoCheck /> : <IconoX />}
                       {f.resultado.mensaje}
                     </span>
+                    {f.licencias.length > 0 && (
+                      <div>
+                        <button type="button" className="btn-secundario btn-licencia" onClick={() => setModalId(f.estudiante.idEstudiante)}>
+                          <IconoPortapapeles /> Validar licencias
+                        </button>
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {filaModal && (
+        <div className="modal-fondo" onClick={cerrarModal}>
+          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-cabecera">
+              <div>
+                <h3 id="titulo-modal">Validar licencias</h3>
+                <p>
+                  {filaModal.estudiante.apellidos} {filaModal.estudiante.nombres} · {filaModal.licencias.length}{' '}
+                  {filaModal.licencias.length === 1 ? 'licencia' : 'licencias'} por validar
+                </p>
+              </div>
+              <button type="button" className="modal-cerrar" aria-label="Cerrar" onClick={cerrarModal}><IconoX /></button>
+            </div>
+            <div className="modal-cuerpo">
+              {errorModal && <p className="aviso">{errorModal}</p>}
+              {filaModal.licencias.map((l) => (
+                <div key={l.idAsistencia} className="licencia-item">
+                  <div>
+                    <b>{l.fecha}</b>
+                    <small>{l.tema}</small>
+                  </div>
+                  <div className="licencia-acciones">
+                    <button type="button" className="btn-secundario btn-asistio" disabled={guardando} onClick={() => resolverLicencia(filaModal, l, 'Presente')}>
+                      <IconoCheck /> Comprobada → Asistió
+                    </button>
+                    <button type="button" className="btn-secundario btn-ausente" disabled={guardando} onClick={() => resolverLicencia(filaModal, l, 'Ausente')}>
+                      <IconoX /> No comprobada → Ausente
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
     </section>

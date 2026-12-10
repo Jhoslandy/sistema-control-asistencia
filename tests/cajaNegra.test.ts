@@ -25,16 +25,24 @@ describe('CP-01 Registrar estudiante (REQ-F01)', () => {
   it('CE5 inválida: sin curso seleccionado', () => {
     expect(validarDatos(con({ cursoId: 0 }), existentes)).toContain('Debe seleccionar un curso')
   })
-  // Longitud del código: A = 3, B = 15
+  // CI: solo dígitos, longitud A = 4, B = 9
   it.each([
-    ['A-1 = 2 caracteres', '12', false],
-    ['A = 3 caracteres', '123', true],
-    ['A+1 = 4 caracteres', '1234', true],
-    ['B-1 = 14 caracteres', '12345678901234', true],
-    ['B = 15 caracteres', '123456789012345', true],
-    ['B+1 = 16 caracteres', '1234567890123456', false],
-  ])('VL código %s', (_n, codigo, esperado) => {
+    ['A-1 = 3 dígitos', '123', false],
+    ['A = 4 dígitos', '1234', true],
+    ['B = 9 dígitos', '123456789', true],
+    ['B+1 = 10 dígitos', '1234567890', false],
+  ])('VL CI %s', (_n, codigo, esperado) => {
     expect(validarDatos(con({ codigo }), existentes).length === 0).toBe(esperado)
+  })
+  it('VL CI de 3 y 10 dígitos → mensaje de longitud', () => {
+    expect(validarDatos(con({ codigo: '123' }), existentes)).toContain('El CI debe tener entre 4 y 9 dígitos')
+    expect(validarDatos(con({ codigo: '1234567890' }), existentes)).toContain('El CI debe tener entre 4 y 9 dígitos')
+  })
+  it('CE6 inválida: CI con letras', () => {
+    expect(validarDatos(con({ codigo: '12A45' }), existentes)).toContain('El CI solo admite números')
+  })
+  it('CE7 inválida: CI vacío', () => {
+    expect(validarDatos(con({ codigo: '' }), existentes)).toContain('Todos los campos son obligatorios')
   })
 })
 
@@ -124,9 +132,7 @@ describe('CP-05 Validar datos / integridad (REQ-NF01)', () => {
     expect(validarDatos(con({ carrera: 'I' }), existentes)).toContain('Carrera solo admite letras y espacios (2 a 80)')
   })
   it('CE4 inválida: código con caracteres no permitidos', () => {
-    expect(validarDatos(con({ codigo: '10#6' }), existentes)).toContain(
-      'El código/CI debe tener de 3 a 15 caracteres (letras, números o guion)',
-    )
+    expect(validarDatos(con({ codigo: '10#6' }), existentes)).toContain('El CI solo admite números')
   })
   it('CE5 válida: nombres con tildes y ñ', () => {
     expect(validarDatos(con({ nombres: 'José Ñandú' }), existentes)).toEqual([])

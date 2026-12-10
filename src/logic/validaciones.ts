@@ -9,7 +9,8 @@ export interface DatosEstudiante {
   cursoId: number
 }
 
-const FORMATO_CODIGO = /^[A-Za-z0-9-]{3,15}$/
+const SOLO_DIGITOS = /^[0-9]+$/
+const FORMATO_CODIGO = /^[0-9]{4,9}$/
 const FORMATO_TEXTO = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü ]{2,80}$/
 
 // Devuelve la lista de errores; vacía = datos válidos
@@ -19,8 +20,10 @@ export function validarDatos(datos: DatosEstudiante, codigosExistentes: string[]
   if (codigo === '' || datos.nombres.trim() === '' || datos.apellidos.trim() === '' || datos.carrera.trim() === '') {
     errores.push('Todos los campos son obligatorios')
   }
-  if (codigo !== '' && !FORMATO_CODIGO.test(codigo)) {
-    errores.push('El código/CI debe tener de 3 a 15 caracteres (letras, números o guion)')
+  if (codigo !== '' && !SOLO_DIGITOS.test(codigo)) {
+    errores.push('El CI solo admite números')
+  } else if (codigo !== '' && !FORMATO_CODIGO.test(codigo)) {
+    errores.push('El CI debe tener entre 4 y 9 dígitos')
   }
   if (datos.nombres.trim() !== '' && !FORMATO_TEXTO.test(datos.nombres.trim())) {
     errores.push('Nombres solo admite letras y espacios (2 a 80)')

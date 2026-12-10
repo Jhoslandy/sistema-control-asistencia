@@ -8,6 +8,8 @@
   --exito: #1e7b3a;
   --error: #b42318;
   --tardanza: #b7791f;
+  --licencia: #ea7a0c;
+  --licencia-claro: #fff1e2;
   /* Paleta del rediseño (reutilizable en otras pantallas) */
   --marino: #0f1e3d;
   --azul: #2f6fd6;
@@ -230,4 +232,39 @@ main.centro:has(.login-pagina) { max-width: none; padding: 0; gap: 0; }
 @media (max-width: 480px) {
   .login-imagen { min-height: 26vh; }
   .login-panel { margin-top: 0; padding: 16px 16px 12px; }
+}
+
+/* ---------- Licencias por validar (Porcentaje) y modal ---------- */
+.tabla-sca tr.con-licencias td { background: var(--licencia-claro); }
+.tabla-sca tr.con-licencias td:first-child { box-shadow: inset 4px 0 0 var(--licencia); }
+.tabla-sca tr.con-licencias:hover td { background: color-mix(in srgb, var(--licencia) 16%, #fff); }
+.badge-licencia { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 10px; border-radius: 999px; background: var(--licencia); color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.btn-licencia { margin-top: 6px; border-color: var(--licencia); color: var(--licencia); }
+.btn-licencia:hover { border-color: var(--licencia); background: var(--licencia-claro); }
+
+.modal-fondo { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(15, 30, 61, .45); }
+.modal { width: min(560px, 100%); max-height: 85vh; display: flex; flex-direction: column; background: var(--tarjeta); border-radius: var(--radio-lg); box-shadow: 0 20px 50px rgba(15, 30, 61, .25); overflow: hidden; }
+.modal-cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--borde-suave); }
+.modal-cabecera h3 { margin: 0; color: var(--marino); font-size: 18px; }
+.modal-cabecera p { margin: 4px 0 0; color: var(--gris-texto); font-size: 14px; }
+.modal-cerrar { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0; border-radius: var(--radio); background: transparent; color: var(--gris-texto); cursor: pointer; }
+.modal-cerrar:hover { background: var(--fondo-claro); }
+.modal-cerrar svg { width: 20px; height: 20px; fill: currentColor; }
+.modal-cuerpo { padding: 16px 20px 20px; overflow-y: auto; display: grid; gap: 12px; }
+.licencia-item { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--borde-suave); border-left: 4px solid var(--licencia); border-radius: var(--radio); background: var(--fondo-claro); }
+.licencia-item b { color: var(--marino); }
+.licencia-item small { display: block; color: var(--gris-texto); }
+.licencia-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.licencia-acciones button { min-height: 44px; flex: 1 1 180px; justify-content: center; }
+.btn-asistio { border-color: var(--exito-fuerte); color: #15803d; }
+.btn-asistio:hover { background: var(--exito-claro); border-color: var(--exito-fuerte); }
+.btn-ausente { border-color: var(--error-fuerte); color: #b91c1c; }
+.btn-ausente:hover { background: var(--error-claro); border-color: var(--error-fuerte); }
+.btn-asistio svg { fill: var(--exito-fuerte); }
+.btn-ausente svg { fill: var(--error-fuerte); }
+
+@media (max-width: 768px) {
+  .modal-fondo { padding: 8px; }
+  .modal { width: 100%; max-height: calc(100dvh - 16px); height: calc(100dvh - 16px); }
+  .btn-licencia { min-height: 44px; }
 }

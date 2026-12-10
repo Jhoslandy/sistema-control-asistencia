@@ -66,3 +66,39 @@ export async function contarAsistidas(cursoId: number): Promise<Map<number, numb
   }
   return conteo
 }
+
+export interface LicenciaPendiente {
+  idAsistencia: number
+  fecha: string
+  tema: string
+}
+
+// Licencias sin validar (estado = 'Licencia') por estudiante, en las sesiones del curso
+export async function listarLicencias(cursoId: number): Promise<Map<number, LicenciaPendiente[]>> {
+  const { data, error } = await supabase
+    .from('asistencia')
+    .select('id_asistencia, estudiante_id, sesion_clase!inner(curso_id, fecha, tema)')
+    .eq('sesion_clase.curso_id', cursoId)
+    .eq('estado', 'Licencia')
+  if (error) throw new Error(error.message)
+  const porEstudiante = new Map<number, LicenciaPendiente[]>()
+  for (const f of data as any[]) {
+    const lista = porEstudiante.get(f.estudiante_id) ?? []
+    lista.push({ idAsistencia: f.id_asistencia, fecha: f.sesion_clase.fecha, tema: f.sesion_clase.tema })
+    porEstudiante.set(f.estudiante_id, lista)
+  }
+  for (const lista of porEstudiante.values()) lista.sort((a, b) => a.fecha.localeCompare(b.fecha))
+  return porEstudiante
+}
+
+// Docente valida una licencia: comprobada → Presente, no comprobada → Ausente
+export async function validarLicencia(idAsistencia: number, nuevoEstado: 'Presente' | 'Ausente'): Promise<void> {
+  const { data, error } = await supabase
+    .from('asistencia')
+    .update({ estado: nuevoEstado })
+    .eq('id_asistencia', idAsistencia)
+    .eq('estado', 'Licencia')
+    .select('id_asistencia')
+  if (error) throw new Error(error.message)
+  if (data.length === 0) throw new Error('No se pudo validar la licencia (sin permiso o ya validada)')
+}

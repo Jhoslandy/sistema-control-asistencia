@@ -55,7 +55,7 @@ Se prueban las funciones según sus entradas y salidas, sin mirar el código int
 | 1 | CE válida | 1006, Fernando, Mamani Cruz, Informática, INF-382 | Se registra el estudiante | Sin errores; registrado | ✔ Correcto |
 | 2 | CE inválida | Nombres vacío | "Todos los campos son obligatorios" | Igual al esperado | ✔ Correcto |
 | 3 | CE inválida | Carrera "   " (solo espacios) | "Todos los campos son obligatorios" | Igual al esperado | ✔ Correcto |
-| 4 | CE inválida | Código 1001 (ya existe) | "Ya existe un estudiante con ese código" | Igual al esperado | ✔ Correcto |
+| 4 | CE inválida | Código 1001 en INF-382 (ya inscrito en esa materia) | "El estudiante ya está inscrito en esta materia" | Igual al esperado | ✔ Correcto |
 | 5 | CE inválida | Sin curso | "Debe seleccionar un curso" | Igual al esperado | ✔ Correcto |
 | 6 | VL A-1 | Código "12" (2 caracteres) | Rechazado | Rechazado | ✔ Correcto |
 | 7 | VL A | Código "123" (3) | Aceptado | Aceptado | ✔ Correcto |

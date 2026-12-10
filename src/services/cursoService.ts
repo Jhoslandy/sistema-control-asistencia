@@ -17,6 +17,13 @@ export async function listarCursos(): Promise<Curso[]> {
   return data.map(aCurso)
 }
 
+// Docente dicta Curso: solo las materias del docente que inició sesión
+export async function listarCursosDocente(docenteId: number): Promise<Curso[]> {
+  const { data, error } = await supabase.from('curso').select('*').eq('docente_id', docenteId).order('sigla')
+  if (error) throw new Error(error.message)
+  return data.map(aCurso)
+}
+
 // CU-05: validación de la materia antes de guardarla
 export function validarCurso(c: Curso, siglasExistentes: string[]): string[] {
   const errores: string[] = []

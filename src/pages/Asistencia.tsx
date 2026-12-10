@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Curso, Estudiante, SesionClase, Usuario } from '../models'
 import { ControlAsistencia, ESTADOS } from '../logic/controlAsistencia'
-import { listarCursos } from '../services/cursoService'
+import { listarCursosDocente } from '../services/cursoService'
 import { obtenerSesiones } from '../services/sesionService'
 import { listarInscritos } from '../services/inscripcionService'
 import { crearSesion } from '../services/docenteService'
@@ -30,7 +30,7 @@ export default function Asistencia({ usuario }: { usuario: Usuario }) {
 
   // Solo las materias que dicta el docente
   useEffect(() => {
-    listarCursos().then((cs) => setCursos(cs.filter((c) => c.docenteId === usuario.idUsuario)))
+    listarCursosDocente(usuario.idUsuario).then(setCursos)
   }, [usuario.idUsuario])
 
   async function guardarSesion() {

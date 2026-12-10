@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
-import type { Curso, Estudiante } from '../models'
-import { listarCursos } from '../services/cursoService'
+import type { Curso, Estudiante, Usuario } from '../models'
+import { listarCursos, listarCursosDocente } from '../services/cursoService'
 import { listarEstudiantes } from '../services/estudianteService'
+import { listarEstudiantesDeCursos } from '../services/inscripcionService'
 import { consultarHistorial, type FilaHistorial } from '../services/asistenciaService'
 import { validarRango } from '../logic/validaciones'
 import { IconoCalendario, IconoCheck, IconoReloj, IconoX } from '../components/Iconos'
 
 // RF3 / CU-03 Consultar historial (Administrador, Docente)
-export default function Historial() {
+export default function Historial({ usuario }: { usuario: Usuario }) {
   const [tipo, setTipo] = useState<'estudiante' | 'curso'>('estudiante')
   const [estudiantes, setEstudiantes] = useState<Estudiante[]>([])
   const [cursos, setCursos] = useState<Curso[]>([])
@@ -17,10 +18,18 @@ export default function Historial() {
   const [filas, setFilas] = useState<FilaHistorial[] | null>(null)
   const [error, setError] = useState('')
 
+  // Administrador ve todo; Docente solo sus materias y los estudiantes inscritos en ellas
   useEffect(() => {
-    listarEstudiantes().then(setEstudiantes)
-    listarCursos().then(setCursos)
-  }, [])
+    if (usuario.rol === 'Administrador') {
+      listarEstudiantes().then(setEstudiantes)
+      listarCursos().then(setCursos)
+      return
+    }
+    listarCursosDocente(usuario.idUsuario).then(async (cs) => {
+      setCursos(cs)
+      setEstudiantes(await listarEstudiantesDeCursos(cs.map((c) => c.idCurso)))
+    })
+  }, [usuario.idUsuario, usuario.rol])
 
   async function consultar() {
     setFilas(null)

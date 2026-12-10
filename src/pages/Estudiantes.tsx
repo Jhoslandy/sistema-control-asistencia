@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import type { Curso, Estudiante } from '../models'
+import type { Curso } from '../models'
 import { listarCursos } from '../services/cursoService'
-import { listarEstudiantes, registrarEstudiante } from '../services/estudianteService'
+import { listarEstudiantesConMaterias, registrarEstudiante, type EstudianteConMaterias } from '../services/estudianteService'
 import { validarDatos } from '../logic/validaciones'
 import { IconoUsuarios } from '../components/Iconos'
 
@@ -9,14 +9,14 @@ const VACIO = { codigo: '', nombres: '', apellidos: '', carrera: '', cursoId: 0 
 
 // RF1 / CU-01 Registrar estudiante (Administrador)
 export default function Estudiantes() {
-  const [estudiantes, setEstudiantes] = useState<Estudiante[]>([])
+  const [estudiantes, setEstudiantes] = useState<EstudianteConMaterias[]>([])
   const [cursos, setCursos] = useState<Curso[]>([])
   const [form, setForm] = useState(VACIO)
   const [errores, setErrores] = useState<string[]>([])
   const [exito, setExito] = useState('')
 
   async function cargar() {
-    setEstudiantes(await listarEstudiantes())
+    setEstudiantes(await listarEstudiantesConMaterias())
   }
 
   useEffect(() => {
@@ -27,12 +27,14 @@ export default function Estudiantes() {
   async function enviar(e: FormEvent) {
     e.preventDefault()
     setExito('')
-    const errs = validarDatos(form, estudiantes.map((x) => x.codigo))
+    // Código repetido no es error: el estudiante existente se inscribe en la nueva materia (N:M)
+    const errs = validarDatos(form, [])
     setErrores(errs)
     if (errs.length > 0) return
     try {
-      await registrarEstudiante(form)
-      setExito('Estudiante registrado correctamente')
+      const r = await registrarEstudiante(form)
+      const sigla = cursos.find((c) => c.idCurso === form.cursoId)?.sigla ?? ''
+      setExito(r === 'nuevo' ? 'Estudiante registrado correctamente' : `Estudiante existente inscrito en ${sigla}`)
       setForm(VACIO)
       cargar()
     } catch (err) {
@@ -84,7 +86,7 @@ export default function Estudiantes() {
       <div className="tabla-sca">
         <table>
           <thead>
-            <tr><th>Código</th><th>Apellidos</th><th>Nombres</th><th>Carrera</th></tr>
+            <tr><th>Código</th><th>Apellidos</th><th>Nombres</th><th>Carrera</th><th>Materias</th></tr>
           </thead>
           <tbody>
             {estudiantes.map((x) => (
@@ -98,6 +100,7 @@ export default function Estudiantes() {
                 </td>
                 <td>{x.nombres}</td>
                 <td>{x.carrera}</td>
+                <td><span className="subtitulo">{x.materias.map((m) => <span key={m} className="chip">{m}</span>)}</span></td>
               </tr>
             ))}
           </tbody>

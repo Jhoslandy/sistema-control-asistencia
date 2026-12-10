@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import type { Curso, Estudiante } from '../models'
+import type { Curso, Estudiante, Usuario } from '../models'
 import { ControlAsistencia, type ResultadoPorcentaje } from '../logic/controlAsistencia'
-import { listarCursos } from '../services/cursoService'
+import { listarCursosDocente } from '../services/cursoService'
 import { obtenerSesiones } from '../services/sesionService'
 import { listarInscritos } from '../services/inscripcionService'
 import { contarAsistidas } from '../services/asistenciaService'
@@ -16,15 +16,15 @@ interface Fila {
 }
 
 // RF4 / CU-04 Calcular porcentaje de asistencia (Docente)
-export default function Porcentaje() {
+export default function Porcentaje({ usuario }: { usuario: Usuario }) {
   const [cursos, setCursos] = useState<Curso[]>([])
   const [curso, setCurso] = useState<Curso | null>(null)
   const [total, setTotal] = useState(0)
   const [filas, setFilas] = useState<Fila[]>([])
 
   useEffect(() => {
-    listarCursos().then(setCursos)
-  }, [])
+    listarCursosDocente(usuario.idUsuario).then(setCursos)
+  }, [usuario.idUsuario])
 
   async function elegirCurso(id: number) {
     const c = cursos.find((x) => x.idCurso === id) ?? null

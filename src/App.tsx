@@ -95,8 +95,8 @@ function App() {
         {pagina === 'Estudiantes' && <Estudiantes />}
         {pagina === 'Materias' && <Materias />}
         {pagina === 'Asistencia' && <Asistencia usuario={usuario} />}
-        {pagina === 'Historial' && <Historial />}
-        {pagina === 'Porcentaje' && <Porcentaje />}
+        {pagina === 'Historial' && <Historial usuario={usuario} />}
+        {pagina === 'Porcentaje' && <Porcentaje usuario={usuario} />}
       </main>
     </>
   )
